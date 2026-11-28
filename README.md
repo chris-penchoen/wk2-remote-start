@@ -76,3 +76,28 @@ Run `python -m unittest discover -s tests -v` from the repository root. These te
 ## Cost and cleanup
 
 The one-minute timer produces about 43,000 invocations per 30-day month, even when disabled by the app setting. No Jeep API calls occur outside the window. Storage, compute and log ingestion can incur charges; Azure free grants vary by subscription and are not a guarantee of zero cost. Stop the app or delete the dedicated resource group when no longer needed (only if it contains no other resources).
+
+## Optional school-day and weather restrictions
+
+The default remains weekdays at the configured time. Add these optional Azure app settings to restrict starts further; do not commit personal settings.
+
+| Setting | Value |
+| --- | --- |
+| `JEEP_SCHOOL_MODE` | `weekdays` (default) or `custom` |
+| `JEEP_SCHOOL_DATES_JSON` | For custom mode, a JSON array of actual school dates, e.g. `["2026-11-30","2026-12-01"]`; dates not listed are skipped |
+| `JEEP_EXTRA_NO_SCHOOL_DATES` | Comma-separated ISO dates to exclude in any mode |
+| `JEEP_LIVE_CLOSURES` | `true` to enable the public school status page check; defaults to false |
+| `JEEP_CLOSURE_URL` | Official public HTTPS school status page; required when live closures are enabled |
+| `JEEP_CLOSURE_PAGE_IDENTITY` | Text that identifies your school's status page; required |
+| `JEEP_CLOSURE_START_MARKER`, `JEEP_CLOSURE_END_MARKER` | Optional pair of text markers bracketing current announcements (excluding future calendar events) |
+| `JEEP_WEATHER_ENABLED` | `true` to enable temperature restrictions; defaults to false |
+| `JEEP_WEATHER_LAT`, `JEEP_WEATHER_LON` | Your own approximate city coordinates; required when weather gating is enabled |
+| `JEEP_COLD_F`, `JEEP_HOT_F` | Defaults to 50 and 70. Starts only strictly below the cold threshold or above the hot threshold |
+
+For custom mode, enter actual attendance dates for your school, including early release days if desired. Keep dates updated and use the extra exclusions setting for changes. No school district or personal location is bundled.
+
+The live status page check is best-effort and opt-in. It detects common closure and delay wording in server-rendered HTML. Choose a dedicated current-status page or configure the two markers to isolate current announcements. Verify the identity and markers against your own page, and test both normal and closure notices before enabling unattended operation. Invalid or unavailable pages prevent starts. Private notifications, JavaScript-only alerts and unfamiliar wording may be missed; ambiguous announcements can cause a conservative skip. No universal school closure API is provided. Do not put credentials or personal configuration in source control.
+
+Weather uses [Open-Meteo](https://open-meteo.com/en/docs) current model estimates at the time of execution (15-minute resolution), not an on-vehicle sensor. No API key is required for personal use. Invalid, unavailable or stale weather data prevents a start. Both exact threshold temperatures are skipped. These gates run before the durable daily claim and never send vehicle commands themselves.
+
+The new offline tests cover the calendar, weather thresholds and freshness, and closure parser fixtures. They do not verify live vehicle or Azure operation. When updating an existing deployment, disable automatic starts, deploy, verify read-only, and supervise the next scheduled start before resuming.

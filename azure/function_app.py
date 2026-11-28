@@ -9,6 +9,7 @@ from azure.storage.blob import BlobServiceClient
 
 from schedule import allowed, enabled, local_now
 from start_jeep import run, required
+from gates import gate
 
 app = func.FunctionApp()
 
@@ -37,6 +38,12 @@ async def morning_start(timer: func.TimerRequest):
         if not enabled() or timer.past_due or not allowed():
             return
         date = local_now().date()
+        decision = gate(local_now())
+        if decision != 'eligible':
+            logging.info('Scheduled start skipped: %s', decision)
+            return
+        if not enabled() or not allowed() or date != local_now().date():
+            return
         if not claim(date):
             return
         result = await run(verify=False, claimed_date=date)
