@@ -1,0 +1,1 @@
+{"version":"2.0","functionTimeout":"00:05:00","logging":{"logLevel":{"default":"Warning","Function.morning_start.User":"Information","Function.verify.User":"Information","azure":"Warning"},"applicationInsights":{"samplingSettings":{"isEnabled":true}}}}

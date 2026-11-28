@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+local.settings.json
+*.publishsettings
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+.python_packages/
+.pytest_cache/
+.DS_Store
